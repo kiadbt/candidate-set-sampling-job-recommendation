@@ -1,0 +1,28 @@
+{
+  "qa_schema": 1,
+  "analysis": "independent controlled local-reference checkpoint-hash validation",
+  "created_utc": "2026-11-25T01:49:10.482213+00:00",
+  "producer_audit_sha256": "bedaba196124a5ed2a088ad0530311d26b64bb4606f15fb21d9a66054a5d0aff",
+  "expected_checkpoint_count": 140,
+  "verified_checkpoint_count": 140,
+  "unique_checkpoint_count": 140,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "total_compressed_bytes": 59084489,
+  "total_selected_rows": 2940000,
+  "checkpoint_set_sha256": "6662c7b641430ef318d47ca8b77063747675e218026973688cdc19f6470b8c3f",
+  "auxiliary_source_checks": {
+    "checkpoint_manifest": {
+      "expected_sha256": "923e33954a8b410519c1fc1f19fb8317e29414869a8bfe751f4097d0c727bb99",
+      "observed_sha256": "923e33954a8b410519c1fc1f19fb8317e29414869a8bfe751f4097d0c727bb99",
+      "matches": true
+    },
+    "authoritative_integrity_audit": {
+      "expected_sha256": "ffef1748b7e56ab8a65288635c0d8e0856bba142ea6ec265debce8f837a471b0",
+      "observed_sha256": "ffef1748b7e56ab8a65288635c0d8e0856bba142ea6ec265debce8f837a471b0",
+      "matches": true
+    }
+  },
+  "path_disclosure": "aggregate only; absolute source paths omitted",
+  "passed": true
+}

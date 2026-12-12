@@ -70,6 +70,14 @@ presented as preregistered. The five current main-figure SVG sources use the
 
 `RELEASE_MANIFEST.json` records each released file, byte count, and SHA-256 digest without exposing local source paths.
 
+## Recorded environment files
+
+- `requirements-careerbuilder.txt` records the principal CareerBuilder evaluation environment.
+- `requirements-jth-evaluation.txt` records the direct package versions captured by the authoritative JTH semantic-evaluation audit. That audit did not separately record the transitive `transformers` version, so the file does not assert one.
+- `requirements-jth-analysis.txt` is limited to the later aggregate JTH analysis environment; it is not a complete semantic-evaluator environment.
+
+The JTH semantic evaluators load the pinned MiniLM revision locally and fail closed on mismatched cache configuration, array hash, dtype, or dimensionality. Package files document recorded environments; they are not presented as cross-platform lockfiles.
+
 ## Reproducibility boundary
 
 This is not a one-click data reconstruction package. End-to-end reruns require independently authorized access to the source datasets and substantial CPU time and memory. The core CareerBuilder evaluator and direct-scoring benchmark match their authoritative run records. The released CareerBuilder analysis, JTH analysis, and cross-dataset synthesis scripts were rerun in isolated output directories against retained, integrity-checked analysis inputs. File-level comparisons reproduced all 93 retained aggregate CSVs byte for byte, with a maximum absolute numerical difference of 0 and passed integrity checks.

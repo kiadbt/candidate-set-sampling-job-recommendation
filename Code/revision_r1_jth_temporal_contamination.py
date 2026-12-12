@@ -43,6 +43,11 @@ DEFAULT_MODELS = (
 )
 KS = (5, 10, 20)
 SEMANTIC_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+SEMANTIC_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+SEMANTIC_BATCH_SIZE = 64
+SEMANTIC_MAX_SEQUENCE_LENGTH = 256
+SEMANTIC_NORMALIZE = True
+SEMANTIC_EMBEDDING_DIMENSION = 384
 
 
 def parse_args() -> argparse.Namespace:
@@ -62,6 +67,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-queries", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--semantic-model", default=SEMANTIC_MODEL)
+    parser.add_argument(
+        "--semantic-revision", default=None,
+        help=(
+            "Optional model revision. The default MiniLM model resolves fail-closed to "
+            f"{SEMANTIC_REVISION}."
+        ),
+    )
     parser.add_argument(
         "--semantic-cache", type=Path,
         default=root / "Results" / "JTH_Semantic_Cache",
@@ -91,8 +103,34 @@ def join_fields(frame: pd.DataFrame, fields: list[str]) -> pd.Series:
     return text.str.lower().str.replace(r"\s+", " ", regex=True).str.strip()
 
 
-def text_digest(texts: pd.Series, model_name: str) -> str:
-    digest = hashlib.sha256(model_name.encode("utf-8"))
+def semantic_cache_config(model_name: str, revision: str | None) -> dict[str, object]:
+    if model_name == SEMANTIC_MODEL:
+        if revision is None:
+            revision = SEMANTIC_REVISION
+        elif revision != SEMANTIC_REVISION:
+            raise RuntimeError(
+                f"{SEMANTIC_MODEL} must use pinned revision {SEMANTIC_REVISION}; "
+                f"received {revision!r}"
+            )
+    return {
+        "model": model_name,
+        "revision": revision,
+        "batch_size": SEMANTIC_BATCH_SIZE,
+        "max_sequence_length": SEMANTIC_MAX_SEQUENCE_LENGTH,
+        "normalize_embeddings": SEMANTIC_NORMALIZE,
+        "pooling": "model-defined mean token pooling",
+        "similarity": "cosine-equivalent inner product",
+        "dtype": "float32",
+        "expected_dimension": (
+            SEMANTIC_EMBEDDING_DIMENSION if model_name == SEMANTIC_MODEL else None
+        ),
+    }
+
+
+def text_digest(texts: pd.Series, model_name: str,
+                revision: str | None = None) -> str:
+    config = semantic_cache_config(model_name, revision)
+    digest = hashlib.sha256(json.dumps(config, sort_keys=True).encode("utf-8"))
     for value in texts:
         digest.update(str(value).encode("utf-8"))
         digest.update(b"\0")
@@ -101,29 +139,80 @@ def text_digest(texts: pd.Series, model_name: str) -> str:
 
 def semantic_embeddings(
     texts: pd.Series, model_name: str, cache_dir: Path, label: str,
+    revision: str | None = None,
 ) -> tuple[np.ndarray, str, bool, Path]:
-    digest = text_digest(texts, model_name)
+    config = semantic_cache_config(model_name, revision)
+    resolved_revision = config["revision"]
+    digest = text_digest(texts, model_name, resolved_revision)
     cache_dir.mkdir(parents=True, exist_ok=True)
     path = cache_dir / f"{label}_{digest[:16]}.npy"
+    meta_path = path.with_suffix(".json")
     cache_hit = path.exists()
     if cache_hit:
-        array = np.load(path)
+        if not meta_path.exists():
+            raise ValueError(f"Semantic cache lacks fail-closed metadata: {meta_path}")
+        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+        expected_metadata = {
+            "cache_schema": 3,
+            "label": label,
+            "ordered_text_and_config_sha256": digest,
+            **config,
+        }
+        if (
+            set(metadata) != set(expected_metadata) | {"array_sha256"}
+            or any(metadata.get(key) != value for key, value in expected_metadata.items())
+        ):
+            raise ValueError(f"Semantic cache metadata mismatch: {meta_path}")
+        if metadata["array_sha256"] != sha256(path):
+            raise ValueError(f"Semantic cache array hash mismatch: {path}")
+        array = np.load(path, allow_pickle=False)
     else:
         from sentence_transformers import SentenceTransformer
 
-        model = SentenceTransformer(model_name, local_files_only=True, device="cpu")
-        model.max_seq_length = 256
+        model = SentenceTransformer(
+            model_name, revision=resolved_revision, local_files_only=True, device="cpu"
+        )
+        model.max_seq_length = SEMANTIC_MAX_SEQUENCE_LENGTH
         array = model.encode(
-            texts.tolist(), batch_size=64, show_progress_bar=True,
-            convert_to_numpy=True, normalize_embeddings=True,
+            texts.tolist(), batch_size=SEMANTIC_BATCH_SIZE, show_progress_bar=True,
+            convert_to_numpy=True, normalize_embeddings=SEMANTIC_NORMALIZE,
         )
         array = np.asarray(array, dtype=np.float32)
+        validate_semantic_array(array, len(texts), config, path)
         temporary = path.with_suffix(".tmp.npy")
         np.save(temporary, array)
         temporary.replace(path)
-    if array.ndim != 2 or array.shape[0] != len(texts) or not np.isfinite(array).all():
+        metadata = {
+            "cache_schema": 3,
+            "label": label,
+            "ordered_text_and_config_sha256": digest,
+            **config,
+            "array_sha256": sha256(path),
+        }
+        temporary_meta = meta_path.with_suffix(".tmp.json")
+        temporary_meta.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        temporary_meta.replace(meta_path)
+    validate_semantic_array(array, len(texts), config, path)
+    return array, digest, cache_hit, path
+
+
+def validate_semantic_array(
+    array: np.ndarray,
+    expected_rows: int,
+    config: dict[str, object],
+    path: Path,
+) -> None:
+    """Fail closed on semantic-cache shape, dtype, and finite values."""
+    expected_dimension = config["expected_dimension"]
+    invalid = (
+        array.ndim != 2
+        or array.shape[0] != expected_rows
+        or array.dtype != np.dtype(str(config["dtype"]))
+        or (expected_dimension is not None and array.shape[1] != expected_dimension)
+        or not np.isfinite(array).all()
+    )
+    if invalid:
         raise ValueError(f"Invalid semantic embedding cache: {path}")
-    return np.asarray(array, dtype=np.float32), digest, cache_hit, path
 
 
 def query_seed(candidate_id: int, timestamp: pd.Timestamp) -> int:
@@ -306,18 +395,27 @@ def main() -> None:
     if "semantic" in models:
         semantic_jobs, job_digest, job_cache_hit, job_cache = semantic_embeddings(
             job_text, args.semantic_model, args.semantic_cache, "jobs",
+            args.semantic_revision,
         )
         semantic_candidates, candidate_digest, candidate_cache_hit, candidate_cache = semantic_embeddings(
             candidate_text, args.semantic_model, args.semantic_cache, "candidates",
+            args.semantic_revision,
         )
         if semantic_jobs.shape[1] != semantic_candidates.shape[1]:
             raise ValueError("Semantic job and candidate dimensions differ")
+        semantic_config = semantic_cache_config(
+            args.semantic_model, args.semantic_revision
+        )
         semantic_audit = {
             "model": args.semantic_model,
+            "revision": semantic_config["revision"],
             "dimension": int(semantic_jobs.shape[1]),
             "normalized": True,
+            "batch_size": SEMANTIC_BATCH_SIZE,
             "device": "cpu",
-            "max_sequence_length": 256,
+            "max_sequence_length": SEMANTIC_MAX_SEQUENCE_LENGTH,
+            "pooling": "model-defined mean token pooling",
+            "similarity": "cosine-equivalent inner product",
             "job_text_sha256": job_digest,
             "candidate_text_sha256": candidate_digest,
             "job_cache_hit": job_cache_hit,

@@ -13,9 +13,11 @@ The principal CareerBuilder evaluation recorded:
 - Transformers 4.57.6
 - Sentence Transformers 5.0.0
 
-The strengthened JTH analysis recorded Python 3.12.14, NumPy 2.5.4, pandas 3.0.6, SciPy 1.18.1, and Matplotlib 3.11.2. The two pandas versions reflect separate recorded analysis environments. The requirements files preserve these dataset-specific records rather than implying that one environment was used for every stage.
+The authoritative JTH semantic-evaluation audit recorded Python 3.12.14, NumPy 2.5.4, pandas 3.0.1, SciPy 1.18.1, scikit-learn 1.9.1, PyTorch 2.7.1+cpu, and Sentence Transformers 5.0.0. The later strengthened aggregate JTH analysis recorded pandas 3.0.6 and Matplotlib 3.11.2. `requirements-jth-evaluation.txt` and `requirements-jth-analysis.txt` preserve those distinct records rather than implying that one environment was used for every stage. The JTH audit did not separately capture the transitive Transformers version, so the evaluation requirements file does not invent one or claim to be a complete cross-platform lockfile.
 
-The frozen semantic baseline used `sentence-transformers/all-MiniLM-L6-v2` at model revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` on CPU.
+The frozen semantic baseline used `sentence-transformers/all-MiniLM-L6-v2` at model revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` on CPU. The JTH evaluators now pass that revision explicitly with `local_files_only=True` and fail closed if the default model is paired with any other revision. Semantic-cache identities and sidecar metadata bind the model name, revision, ordered input text, batch size (64), maximum sequence length (256), normalized-output setting, pooling description, similarity rule, output dtype, and expected 384-dimensional representation. Each sidecar also records the SHA-256 digest of the corresponding `.npy` file; cache use recomputes that digest and verifies float32 dtype, dimensionality, row count, and finite values. A legacy or altered array without matching schema-3 metadata is therefore not silently reused.
+
+A clean local re-encoding of the exact JTH inputs with the pinned revision reproduced both retained semantic arrays byte for byte: the 6,011 × 384 job array and 6,398 × 384 candidate-profile array had identical `.npy` SHA-256 digests and zero maximum absolute difference. The path-free aggregate record is in `aggregate_results/revision_r1/jth_semantic_provenance/JTH_MINILM_REGENERATION_PARITY.json`; source text and embedding arrays remain excluded.
 
 ## Workflow map
 
@@ -65,5 +67,5 @@ inputs.
 
 ## Computational boundary
 
-The direct-scoring benchmark measures scoring and ranking work under frozen candidates and models. It is not an end-to-end production latency benchmark and excludes data acquisition, initial preprocessing, one-time model acquisition, and unrelated system overhead.
+The direct-scoring benchmark measures work under frozen candidates and models; it is not an end-to-end production latency benchmark. Its reported `total_seconds` includes per-query index lookup, candidate bookkeeping, direct scoring, deterministic ranking, metric calculation, checksum accumulation, and the concurrently running 1-ms working-set monitor; monitor setup and teardown occur outside that timer. The separately accumulated component timers cover only scoring, ranking, and metric calculation. All timed regions exclude data I/O, model fitting, sparse-representation construction, embedding encoding or loading, and candidate generation. Working-set values are descriptive process-level telemetry rather than isolated model-memory estimates.
 

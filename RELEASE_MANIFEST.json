@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "generated_utc": "2026-11-24T15:52:17Z",
+  "generated_utc": "2026-11-25T02:45:58Z",
   "scope": "Publication-safe code, protocols, aggregate results, and SVG figure sources.",
   "excluded": [
     "Raw and processed provider datasets",
@@ -48,8 +48,8 @@
     },
     {
       "path": "Code/careerbuilder_internal_temporal_direct_scoring_benchmark.py",
-      "bytes": 25312,
-      "sha256": "f0adf926e1e8303605b1532d95469446c591ede737d16a041fc2d4e846597cde"
+      "bytes": 26316,
+      "sha256": "621d9ff60c15208aec5e171e75b1cfe6049f1c5c83c3ea8794a231a0be834b13"
     },
     {
       "path": "Code/careerbuilder_internal_temporal_evaluation.py",
@@ -63,13 +63,13 @@
     },
     {
       "path": "Code/jth_known_item_sensitivity.py",
-      "bytes": 24879,
-      "sha256": "ddfa4f300a601a5d78a7f744af37ef088fc04bbfcfdccb78d29ab13138ff45d1"
+      "bytes": 25744,
+      "sha256": "72a5af6a958baa0aac192112db50dcee678a6b34a3232a0a48aeb703f40b1aca"
     },
     {
       "path": "Code/jth_sampling_evaluation.py",
-      "bytes": 22567,
-      "sha256": "31146e2ab6b6df01eadbabb92b9f8e7922dfcefb9ef802b6192aa61be5f45a0a"
+      "bytes": 26580,
+      "sha256": "829bf62f7a9385bc7bf2fb2b149dac98848cb000e083248c5de3d292150dd47c"
     },
     {
       "path": "Code/multiwindow_cbf_evaluation.py",
@@ -113,8 +113,8 @@
     },
     {
       "path": "Code/revision_r1_jth_temporal_contamination.py",
-      "bytes": 26643,
-      "sha256": "887cf715939a4080073ab6a9a828e2f37db87238d32a9062765af9048745ac5c"
+      "bytes": 30555,
+      "sha256": "4fd0f88b381d6bb2d14eff7c2ae4e85f0df323d05e102b0d514029ee0aef34b4"
     },
     {
       "path": "Code/revision_r1_leave_one_window_out.py",
@@ -157,6 +157,11 @@
       "sha256": "91aa8925a0c9477db393643c0deb475df44d7e1b078821f7d0c7dd6b6f898146"
     },
     {
+      "path": "Code/test_jth_semantic_provenance.py",
+      "bytes": 8876,
+      "sha256": "1d72c9913a737b16a9649378491c8ad9996793a53b04c633f2d0af81b5e44645"
+    },
+    {
       "path": "Code/test_revision_r1_careerbuilder_near_horizon_temporal.py",
       "bytes": 20709,
       "sha256": "25caa6e66fd9449455d4f2a56d163413288df6e48222032648682ec1771bd549"
@@ -177,19 +182,24 @@
       "sha256": "578d9f1bd2c2faf5c03c6a2c777fc4e45b44a361e44d409d17dacb090ef3299c"
     },
     {
+      "path": "Code/verify_revision_r1_local_reference_checkpoint_hashes.py",
+      "bytes": 5080,
+      "sha256": "38eb90c49d32539276fa3075c3273d4f1792500bacd7ef9eeebd1774c1325eb6"
+    },
+    {
       "path": "DATA.md",
       "bytes": 1983,
       "sha256": "6aba590004abcccfbdfaf4ede9e20b0920a7e585c5112ed5be13e85fb3de47f0"
     },
     {
       "path": "README.md",
-      "bytes": 6858,
-      "sha256": "e523f3fa9c3e97137c65aaf64bb23a7b7492070ea23ece15c1a6547412e11621"
+      "bytes": 7630,
+      "sha256": "5ab3ed9b5c912f6489b3cd44198cd2d44a9ecdc562a8732d7561089e2e7f9a3e"
     },
     {
       "path": "REPRODUCIBILITY.md",
-      "bytes": 5338,
-      "sha256": "793f7b6ae6ea77b36790670ad72d64dd069b17aced42c9ba223d67504c67d6d0"
+      "bytes": 7295,
+      "sha256": "6e4fc8c342fc63621e676aee7b84d6083148a634f8eda2bc0c65e08cd8b56399"
     },
     {
       "path": "REPRODUCIBILITY_VERIFICATION.md",
@@ -632,6 +642,16 @@
       "sha256": "6c08e97c48ba2f9595625c17661f2f477bb3d82c0edcb738f967ddd683badda1"
     },
     {
+      "path": "aggregate_results/revision_r1/careerbuilder_local_reference_scale/INDEPENDENT_CHECKPOINT_HASH_QA.json",
+      "bytes": 1190,
+      "sha256": "8c2fdc0471cb902a9531bb965385729bd5dfe637c9b109d058fb60f6ef4cc0b2"
+    },
+    {
+      "path": "aggregate_results/revision_r1/careerbuilder_local_reference_scale/README.md",
+      "bytes": 907,
+      "sha256": "433449fc4741f52cb9f26cf81c0e1bb574acb9e15f763e60632027e2652d1d64"
+    },
+    {
       "path": "aggregate_results/revision_r1/careerbuilder_local_reference_scale/careerbuilder_local_reference_rank_fidelity_summary.csv",
       "bytes": 956,
       "sha256": "9daa8f76b15870e3a5fd68b269998f05b7580f318ca5571cd3a42632d58f1c27"
@@ -695,6 +715,16 @@
       "path": "aggregate_results/revision_r1/careerbuilder_shared_catalog_feasibility/shared_catalog_feasibility_by_window.csv",
       "bytes": 1137,
       "sha256": "9a7fe21b43114bfd712862536319d8967bb97403f628745a12ee5ca08004d302"
+    },
+    {
+      "path": "aggregate_results/revision_r1/jth_semantic_provenance/JTH_MINILM_REGENERATION_PARITY.json",
+      "bytes": 1789,
+      "sha256": "2f7afbf2268378bef63a5d77c9041df83148e364ac88633cb22e0241141fa689"
+    },
+    {
+      "path": "aggregate_results/revision_r1/jth_semantic_provenance/README.md",
+      "bytes": 718,
+      "sha256": "7ffc9739b0ff0f2c291dc1c79beebeece4adf54d47690c0aafadfbdceb785ca3"
     },
     {
       "path": "aggregate_results/revision_r1/rrf/careerbuilder/aggregate_metrics.csv",
@@ -875,6 +905,11 @@
       "path": "requirements-jth-analysis.txt",
       "bytes": 61,
       "sha256": "d98736aaa682f2d47b9ea859d4e4cb509292211bcb431759b2abacfa3902cdcc"
+    },
+    {
+      "path": "requirements-jth-evaluation.txt",
+      "bytes": 320,
+      "sha256": "bb66410b8a453fc76b1ca9bbd3cd605f696b315c5c1b587c4e4ff4461f0a2822"
     }
   ]
 }

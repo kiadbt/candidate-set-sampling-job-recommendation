@@ -1,0 +1,9 @@
+# Direct package versions recorded by the authoritative JTH semantic
+# evaluation audit.  The audit did not separately record the version of the
+# transitive transformers dependency, so this file does not invent one.
+numpy==2.5.4
+pandas==3.0.1
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.7.1
+sentence-transformers==5.0.0

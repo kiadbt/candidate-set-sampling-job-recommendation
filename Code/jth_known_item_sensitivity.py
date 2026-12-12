@@ -33,6 +33,10 @@ from scipy import sparse
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 
 from jth_sampling_evaluation import (
+    MINILM_EXPECTED_REVISION,
+    MINILM_MODEL,
+    SEMANTIC_BATCH_SIZE,
+    SEMANTIC_MAX_SEQUENCE_LENGTH,
     SAFE_COMMON_FIELDS,
     join_fields,
     metric_row,
@@ -70,7 +74,14 @@ def parse_args() -> argparse.Namespace:
         "--semantic-cache", type=Path, default=Path("Results/JTH_Semantic_Cache")
     )
     parser.add_argument(
-        "--semantic-model", default="sentence-transformers/all-MiniLM-L6-v2"
+        "--semantic-model", default=MINILM_MODEL
+    )
+    parser.add_argument(
+        "--semantic-revision", default=None,
+        help=(
+            "Optional model revision. The default MiniLM model resolves fail-closed to "
+            f"{MINILM_EXPECTED_REVISION}."
+        ),
     )
     parser.add_argument("--models", nargs="+", choices=MODELS, default=list(MODELS))
     parser.add_argument("--max-queries", type=int, default=None)
@@ -236,17 +247,29 @@ def main() -> None:
     semantic_meta: dict[str, object] | None = None
     if "semantic" in args.models:
         semantic_jobs, job_digest, job_cache_hit = semantic_embeddings(
-            job_text, args.semantic_model, args.semantic_cache, "jobs"
+            job_text, args.semantic_model, args.semantic_cache, "jobs",
+            args.semantic_revision,
         )
         semantic_candidates, candidate_digest, candidate_cache_hit = semantic_embeddings(
-            candidate_text, args.semantic_model, args.semantic_cache, "candidates"
+            candidate_text, args.semantic_model, args.semantic_cache, "candidates",
+            args.semantic_revision,
         )
         if semantic_jobs.shape[1] != semantic_candidates.shape[1]:
             raise ValueError("Semantic embedding dimensions differ")
+        resolved_revision = (
+            MINILM_EXPECTED_REVISION
+            if args.semantic_model == MINILM_MODEL and args.semantic_revision is None
+            else args.semantic_revision
+        )
         semantic_meta = {
             "model": args.semantic_model,
+            "revision": resolved_revision,
             "dimension": int(semantic_jobs.shape[1]),
             "normalized": True,
+            "batch_size": SEMANTIC_BATCH_SIZE,
+            "max_sequence_length": SEMANTIC_MAX_SEQUENCE_LENGTH,
+            "pooling": "model-defined mean token pooling",
+            "similarity": "cosine-equivalent inner product",
             "job_text_sha256": job_digest,
             "candidate_text_sha256": candidate_digest,
             "job_cache_hit": bool(job_cache_hit),

@@ -1,0 +1,42 @@
+{
+  "qa_schema": 1,
+  "analysis": "exact JTH MiniLM retained-cache regeneration parity",
+  "created_utc": "2026-11-25T02:44:23.169077+00:00",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "device": "cpu",
+  "source_sha256": {
+    "jobs": "5bcd9e4379e558b98418e2242d321757612a96887b934e0d3ece6eb4a9952628",
+    "candidates": "4328ceb1678757ce19b62105e97cca70759f38c332bef13cf9746badbbf3f692",
+    "test": "dc94146a380bdf0fee7be3c6a2f4d31df97b2eda44369da5501f866a7f6ea570"
+  },
+  "query_count": 8341,
+  "job_count": 6011,
+  "candidate_profile_count": 6398,
+  "results": {
+    "jobs": {
+      "shape": [6011, 384],
+      "retained_dtype": "float32",
+      "regenerated_dtype": "float32",
+      "array_equal": true,
+      "maximum_absolute_difference": 0.0,
+      "mean_absolute_difference": 0.0,
+      "retained_npy_sha256": "24a34dfec8dff2e7fb8a7fa65ca84a7c35935f37c67c1d0995bde037edbb4f53",
+      "regenerated_npy_sha256": "24a34dfec8dff2e7fb8a7fa65ca84a7c35935f37c67c1d0995bde037edbb4f53",
+      "regenerated_sidecar_sha256": "d528be629d954fbe1fa588d28b3b0993a5447e1129246078cfc3b42f264ba876"
+    },
+    "candidates": {
+      "shape": [6398, 384],
+      "retained_dtype": "float32",
+      "regenerated_dtype": "float32",
+      "array_equal": true,
+      "maximum_absolute_difference": 0.0,
+      "mean_absolute_difference": 0.0,
+      "retained_npy_sha256": "7cea9eb8ac86f5e9746bed6a0073f3c64ab0f58189f7b152f4b549e34d1775c5",
+      "regenerated_npy_sha256": "7cea9eb8ac86f5e9746bed6a0073f3c64ab0f58189f7b152f4b549e34d1775c5",
+      "regenerated_sidecar_sha256": "48eb072153a745eaa73b254742a11439545016aa15a03e264168d69ad5193481"
+    }
+  },
+  "path_disclosure": "aggregate only; absolute paths omitted",
+  "passed": true
+}

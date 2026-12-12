@@ -4,7 +4,12 @@
 This benchmark is deliberately separate from effectiveness evaluation.  It
 compares full-catalog scoring with scoring *only* a frozen sampled candidate
 set.  Model fitting, embedding encoding/loading, file I/O, and candidate
-generation are outside every timed region.
+generation are outside every timed region.  The end-to-end ``total_seconds``
+measurement includes per-query index lookup, candidate bookkeeping, direct
+scoring, deterministic ranking, metric calculation, checksum accumulation,
+and the concurrently running working-set monitor. Monitor setup and teardown
+occur outside that timer. The separately accumulated component timers cover
+only scoring, ranking, and metric calculation.
 """
 
 from __future__ import annotations
@@ -340,8 +345,17 @@ def main() -> None:
             "five primary warm-cache passes with cyclically rotated condition order"
         ),
         "timed_boundary": (
-            "direct score, deterministic descending-score/ascending-JobID rank, and metrics; "
-            "excludes I/O, model fitting, embedding encode/load, and candidate generation"
+            "total_seconds includes per-query index lookup, candidate bookkeeping, direct "
+            "score, deterministic descending-score/ascending-JobID rank, metric calculation, "
+            "checksum accumulation, and the concurrently running 1-ms working-set monitor; "
+            "monitor setup and teardown are outside total_seconds; "
+            "component score/rank/metric timers exclude the surrounding bookkeeping and "
+            "monitor overhead; all timed regions exclude I/O, model fitting, embedding "
+            "encode/load, and candidate generation"
+        ),
+        "memory_boundary": (
+            "working-set sampling runs concurrently inside total_seconds and is reported as "
+            "descriptive process-level memory telemetry, not as an excluded pipeline stage"
         ),
         "exact_set_rule": (
             "full scores only catalog-minus-user-prior indices; sampled scores only frozen "
